@@ -1,0 +1,121 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email in [
+          'srcaaadministrator@gmail.com',
+          'publicationsgrcr@gmail.com',
+          'srcaacontact@gmail.com',
+          'srcaaweb@gmail.com'
+        ] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSubmissionOwner(data) {
+      return isVerifiedUser() && (
+        data.submittedByUid == request.auth.uid ||
+        data.email == request.auth.token.email
+      );
+    }
+
+    function isValidSubmission(data, docId) {
+      return data.keys().hasAll([
+          'id', 'authorName', 'email', 'affiliation', 'articleType',
+          'title', 'timestamp', 'status', 'submittedByUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'authorName', 'email', 'affiliation', 'coAuthors',
+          'articleType', 'title', 'abstract', 'keywords', 'message',
+          'fileName', 'fileSize', 'timestamp', 'status', 'submittedByUid', 'createdAt'
+        ])
+        && data.id is string && data.id == docId && isValidId(data.id) && data.id.size() <= 64
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 200
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.affiliation is string && data.affiliation.size() >= 1 && data.affiliation.size() <= 300
+        && (!('coAuthors' in data) || (data.coAuthors is string && data.coAuthors.size() <= 500))
+        && data.articleType is string && data.articleType.size() >= 1 && data.articleType.size() <= 100
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 500
+        && (!('abstract' in data) || (data.abstract is string && data.abstract.size() <= 5000))
+        && (!('keywords' in data) || (data.keywords is string && data.keywords.size() <= 500))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 3000))
+        && (!('fileName' in data) || (data.fileName is string && data.fileName.size() <= 300))
+        && (!('fileSize' in data) || (data.fileSize is number && data.fileSize >= 0))
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 120
+        && data.status in ['submitted', 'under_review', 'accepted', 'rejected']
+        && data.submittedByUid is string && data.submittedByUid.size() >= 1 && data.submittedByUid.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // Admins registry (read-only by self or admins; never self-editable)
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && (request.auth.uid == userId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Manuscript Submissions collection
+    match /submissions/{submissionId} {
+      // PII-protected reads: only submission owner or editorial admins
+      allow get: if isValidId(submissionId) && (isAdmin() || isSubmissionOwner(existing()));
+      allow list: if isAdmin() || (
+        isVerifiedUser() && (
+          resource.data.submittedByUid == request.auth.uid ||
+          resource.data.email == request.auth.token.email
+        )
+      );
+
+      // Strict validated creation (supports authenticated users and public submission fallback)
+      // Note: REST API writes using updateTransforms cannot satisfy `createdAt == request.time`
+      // so public submissions (submittedByUid == 'public') accept any valid timestamp for createdAt.
+      allow create: if isValidId(submissionId)
+        && isValidSubmission(incoming(), submissionId)
+        && incoming().status == 'submitted'
+        && (
+          // Firebase SDK writes (authenticated users): createdAt must be server request time
+          (isVerifiedUser() && incoming().submittedByUid == request.auth.uid && incoming().createdAt == request.time) ||
+          // REST API writes (public/unauthenticated): createdAt is a valid timestamp (set by server)
+          (!isSignedIn() && incoming().submittedByUid == 'public' && incoming().createdAt is timestamp)
+        );
+
+      // Updates: only editorial admins (status transitions), preserving immutable fields
+      allow update: if isValidId(submissionId)
+        && isAdmin()
+        && isValidSubmission(incoming(), submissionId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().submittedByUid == existing().submittedByUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(submissionId) && isAdmin();
+    }
+  }
+}

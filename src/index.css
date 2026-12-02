@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: 'Newsreader', 'EB Garamond', Garamond, 'Georgia', 'Times New Roman', serif;
+  --font-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: 'Cinzel', 'Newsreader', 'EB Garamond', Georgia, serif;
+}
+
+@layer base {
+  :root {
+    --espresso: #1f0707;
+    --coffee: #421413;
+    --clay: #781f1d;
+    --tan: #a13533;
+    --cream: #ffffff;
+    --paper: #ffffff;
+    --wash: #f9fafb;
+    --line: #e5e7eb;
+    --ink: #1f0707;
+    --muted: #581e1d;
+  }
+
+  .theme-deep-dark {
+    --espresso: #f6ece9;
+    --coffee: #e5cfcc;
+    --clay: #a63331;
+    --tan: #c27a67;
+    --cream: #120404;
+    --paper: #1c0707;
+    --wash: #240909;
+    --line: #451514;
+    --ink: #f6ece9;
+    --muted: #cfaba7;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  body {
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.65;
+    letter-spacing: -0.011em;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    width: 100%;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+}
+
+/* Adaptive Fluid Container that fits standard laptops, desktops, and wide/ultrawide displays */
+.journal-container {
+  width: 100%;
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .journal-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .journal-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .journal-container {
+    max-width: 1480px;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+
+@media (min-width: 1680px) {
+  .journal-container {
+    max-width: 1640px;
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .journal-container {
+    max-width: 1800px;
+    padding-left: 3.5rem;
+    padding-right: 3.5rem;
+  }
+}
+
+@media (min-width: 2560px) {
+  .journal-container {
+    max-width: 2100px;
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+}
+
+.font-serif {
+  font-family: 'Newsreader', 'EB Garamond', Garamond, 'Georgia', 'Times New Roman', serif;
+  letter-spacing: -0.015em;
+  font-feature-settings: 'liga' 1, 'clig' 1, 'kern' 1;
+}
+
+.font-sans {
+  font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: -0.011em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: 'Cinzel', 'Newsreader', 'EB Garamond', Georgia, serif;
+  letter-spacing: 0.025em;
+}
+
+.font-academic {
+  font-family: 'Newsreader', 'EB Garamond', Georgia, serif;
+  line-height: 1.75;
+}
+
+/* Academic subtle grid pattern */
+.academic-grid {
+  background-image: 
+    linear-gradient(rgba(120, 31, 29, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 31, 29, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.hero-grid {
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a13533;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #781f1d;
+}
+
+/* Responsive Table styling */
+.policy-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.policy-table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+}
+
+.policy-table th {
+  background: #421413;
+  color: #ffffff;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.policy-table td {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid #e5e7eb;
+  color: #421413;
+  vertical-align: top;
+  font-size: 0.9rem;
+}
+
+.policy-table tr:nth-child(even) td {
+  background: #f9fafb;
+}
+
+.theme-deep-dark .policy-table th {
+  background: #2e0c0b;
+  color: #f6ece9;
+}
+
+.theme-deep-dark .policy-table td {
+  border-top: 1px solid #451514;
+  color: #e5cfcc;
+}
+
+.theme-deep-dark .policy-table tr:nth-child(even) td {
+  background: #1c0707;
+}
+
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Official Google Sign-In Material Button */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #747775;
+  border-radius: 20px;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: 'Roboto', 'Public Sans', arial, sans-serif;
+  font-size: 14px;
+  height: 40px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px 0 12px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.218s, border-color 0.218s, box-shadow 0.218s;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: auto;
+  max-width: 400px;
+  min-width: min-content;
+}
+
+.gsi-material-button .gsi-material-button-icon {
+  height: 20px;
+  margin-right: 10px;
+  min-width: 20px;
+  width: 20px;
+}
+
+.gsi-material-button .gsi-material-button-content-wrapper {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+}
+
+.gsi-material-button .gsi-material-button-contents {
+  flex-grow: 1;
+  font-family: 'Roboto', 'Public Sans', arial, sans-serif;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+.gsi-material-button .gsi-material-button-state {
+  transition: opacity 0.218s;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.gsi-material-button:disabled {
+  cursor: default;
+  background-color: #ffffff61;
+  border-color: #1f1f1f1f;
+}
+
+.gsi-material-button:disabled .gsi-material-button-contents,
+.gsi-material-button:disabled .gsi-material-button-icon {
+  opacity: 38%;
+}
+
+.gsi-material-button:not(:disabled):hover {
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+}
+
+.gsi-material-button:not(:disabled):hover .gsi-material-button-state {
+  background-color: #303030;
+  opacity: 8%;
+}
+
+.gsi-material-button:not(:disabled):active .gsi-material-button-state {
+  background-color: #303030;
+  opacity: 12%;
+}
+

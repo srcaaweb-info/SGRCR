@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "Submission": {
+      "title": "Manuscript Submission",
+      "description": "Metadata and editorial tracking record for a manuscript submitted to SGRCR.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique formal submission reference ID (e.g., SGRCR-2026-XXXXX)",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Full name of the corresponding author",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Institutional email address of the corresponding author",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "affiliation": {
+          "type": "string",
+          "description": "University or institutional affiliation",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "coAuthors": {
+          "type": "string",
+          "description": "Optional list of co-authors and affiliations",
+          "maxLength": 500
+        },
+        "articleType": {
+          "type": "string",
+          "description": "Manuscript submission category",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "description": "Academic title of the manuscript",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "abstract": {
+          "type": "string",
+          "description": "Optional structured abstract",
+          "maxLength": 5000
+        },
+        "keywords": {
+          "type": "string",
+          "description": "Optional manuscript keywords",
+          "maxLength": 500
+        },
+        "message": {
+          "type": "string",
+          "description": "Optional cover letter or editorial remarks",
+          "maxLength": 3000
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Uploaded manuscript file name",
+          "maxLength": 300
+        },
+        "fileSize": {
+          "type": "number",
+          "description": "Uploaded manuscript file size in bytes"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Formatted submission timestamp string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Editorial review status",
+          "enum": ["submitted", "under_review", "accepted", "rejected"]
+        },
+        "submittedByUid": {
+          "type": "string",
+          "description": "Firebase UID of authenticated author or 'public' for unauthenticated portal submissions",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation"
+        }
+      },
+      "required": ["id", "authorName", "email", "affiliation", "articleType", "title", "timestamp", "status", "submittedByUid", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Editorial Admin Marker",
+      "description": "Document marking a Firebase UID as an SGRCR editorial administrator.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "editor"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Stores manuscript submission dossiers submitted via the SGRCR journal portal."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin UID registry for SGRCR editorial staff."
+    }
+  }
+}
